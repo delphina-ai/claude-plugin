@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0
+
+- **Knowledge sync is now limited to the accounts Delphina turns it on for.**
+  The server no longer offers `sync_knowledge` to everyone, so the skill uses it
+  only when it is there. Otherwise Claude answers from search, falls back to
+  asking Delphina when search cannot, and says so if you ask it to sync. Older
+  plugin versions still try to sync and find no tool.
+- **A copy synced earlier is not used once it cannot be refreshed.** It would
+  go stale without saying so. You can delete `.delphina/knowledge/`.
+- **`/delphina:setup` offers a local copy only where sync is available.**
+
 ## 0.9.1
 
 **Restores everything 0.9.0 removed.** 0.9.0 dropped trace capture and the

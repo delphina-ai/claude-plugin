@@ -1,5 +1,5 @@
 ---
-description: Set up Delphina in Claude Code — check the connection, pick a workspace, optionally sync the knowledge base and enable trace capture.
+description: Set up Delphina in Claude Code — check the connection, pick a workspace, optionally sync the knowledge base where that is available, and enable trace capture.
 ---
 
 # Set up Delphina
@@ -25,6 +25,10 @@ If a single workspace comes back, or one is marked `is_default`, say which one
 you will use. If several could plausibly match what they work on, ask.
 
 ## 2. Offer the knowledge base
+
+**Only if `sync_knowledge` is among your tools.** Most accounts do not have it.
+Without it, skip this step and mention that they can ask about a metric, table
+or rule at any time: you look it up in the knowledge base directly.
 
 Ask whether they want their team's metric, table and rule definitions available
 locally. If yes, follow the `sync-knowledge` skill.
