@@ -10,9 +10,8 @@ Slack. Delphina answers using your team's warehouse and curated knowledge base;
 Claude Code sees the answers, not the underlying data.
 
 It can also read your **knowledge base** — the curated metrics, tables, notes, and
-rules Delphina reasons over. Claude searches it for a one-off definition, or syncs
-it to a local folder and greps your team's definitions directly. See
-[Knowledge sync](#knowledge-sync).
+rules Delphina reasons over. Claude searches it and reads the documents it
+needs. See [Knowledge base](#knowledge-base).
 
 > **Beta.** The Delphina MCP server is in beta and must be enabled for your
 > organization. Ask your Delphina administrator if you are not sure whether you
@@ -52,14 +51,19 @@ claude plugin marketplace update delphina
 claude plugin update delphina@delphina
 ```
 
-## Knowledge sync
+## Knowledge base
 
-For a single question, such as how a metric is defined or which table holds a
-column, Claude searches the knowledge base with `search_knowledge` and reads only
-the documents it needs. Nothing is downloaded.
+When you ask about a definition, such as how a metric is defined or which table
+holds a column, Claude searches the knowledge base with `search_knowledge` and
+reads only the documents it needs. Nothing is downloaded.
 
-When a session leans on your definitions throughout, or when you ask Claude to
-"sync the Delphina knowledge base", it pulls a snapshot to
+### Knowledge sync
+
+Some accounts can also keep a local copy. Delphina turns this on per person, and
+it is off for most; without it, Claude uses search for everything.
+
+Where it is on, when a session leans on your definitions throughout, or when you
+ask Claude to "sync the Delphina knowledge base", it pulls a snapshot to
 `.delphina/knowledge/<workspace-id>/` — one markdown file per document, laid out
 as `<namespace>/<type>/<name>.md`.
 
@@ -202,8 +206,8 @@ toggle it individually.
 
 - **The MCP server** at `https://app.delphina.ai/api/mcp`, for every Delphina
   tool call, using the OAuth credential Claude Code stores.
-- **Knowledge snapshots**, downloaded by `scripts/apply-snapshot.sh` from the
-  short-lived Amazon S3 URL that `sync_knowledge` returns, and unpacked into
+- **Knowledge snapshots**, only where knowledge sync is on: downloaded by
+  `scripts/apply-snapshot.sh` from the short-lived Amazon S3 URL that `sync_knowledge` returns, and unpacked into
   `.delphina/knowledge/` in your project.
 - **Transcripts**, only when trace capture is on: `scripts/upload-transcript.sh`
   sends the new part of an eligible session's transcript to
@@ -222,7 +226,7 @@ This repository is both a Claude Code plugin and a single-plugin marketplace:
 | `.claude-plugin/plugin.json`      | Plugin manifest — name, version, and metadata                  |
 | `.claude-plugin/marketplace.json` | Marketplace catalog listing this plugin at the repository root |
 | `.mcp.json`                       | The Delphina MCP server definition                             |
-| `skills/sync-knowledge/`          | The knowledge-base sync skill                                  |
+| `skills/sync-knowledge/`          | The knowledge-base skill                                       |
 | `scripts/apply-snapshot.sh`       | Downloads, version-checks, and atomically installs a snapshot  |
 | `commands/setup.md`               | `/delphina:setup` — connection check, knowledge base, traces   |
 | `hooks/hooks.json`                | Runs the uploader on Stop and SessionEnd                       |

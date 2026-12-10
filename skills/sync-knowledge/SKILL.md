@@ -1,47 +1,65 @@
 ---
 name: sync-knowledge
-description: Look up a Delphina workspace's knowledge base — its curated metrics, tables, notes, and rules — by searching it one question at a time, or by downloading a local copy to grep and read directly. Use when the user asks about their metrics, table semantics, or business definitions; when you need to know how a metric is defined before writing a query; or when they ask to sync, refresh, or pull the knowledge base.
+description: Look up a Delphina workspace's knowledge base — its curated metrics, tables, notes, and rules — by searching it and reading single documents, or from a synced local copy where the account has the sync_knowledge tool. Use when the user asks about their metrics, table semantics, or business definitions; when you need to know how a metric is defined before writing a query; or when they ask to sync, refresh, or pull the knowledge base.
 ---
 
 # Read a Delphina knowledge base
 
-There are two ways to read a workspace's knowledge base: search it and read
-single documents through Delphina's tools, or download all of it and read and
-grep it locally.
+Search the knowledge base and read single documents through Delphina's tools.
+Some accounts can also download all of it and read and grep it locally: you can
+only do that if `sync_knowledge` is among your tools. Most accounts do not have
+it.
 
-## Search, or sync
+## Search
 
-**Search** for a one-off lookup: one metric's definition, which table holds a
-column, a business rule the user named. Call `search_knowledge` with the term,
-then `read_knowledge_document` with the `path` of the result you want. To see
-what one namespace holds, call `list_knowledge_documents` with `namespace`.
+Call `search_knowledge` with the term, then `read_knowledge_document` with the
+`path` of the result you want. If your tools have `search` instead of
+`search_knowledge`, use that; its `knowledge` results carry the same `path`. To
+see what one namespace holds, call `list_knowledge_documents` with `namespace`.
 Nothing is downloaded and nothing is written to disk.
 
-**Sync** when the session depends on the data model throughout, for example
-when the user is working through several definitions or writing queries that
-need many tables' semantics, and whenever they ask to sync, refresh, or pull the
-knowledge base. Do it once, at the start of the session. After that the
-knowledge base is just files, and normal Read/Grep answer follow-ups with no
-further round-trips. If an earlier session left a copy under
-`.delphina/knowledge/`, sync again rather than searching: a sync transfers
-nothing when the copy is current, and then you can grep it.
+When search does not answer it:
 
-Sync even for a one-off lookup when search cannot answer it:
-
-- `search_knowledge` is not among your tools, or it says knowledge search is
-  not available for this workspace. Some deployments and workspaces have no
-  search index.
-- Search finds nothing for a term you expected. Try other words first, such as a
+- **It finds nothing for a term you expected.** Try other words first, such as a
   synonym or the table's name. Before telling the user a definition does not
   exist, call `list_knowledge_documents`: an `indexed_sha` of null means the
   workspace has not been indexed yet, so empty results prove nothing.
-- `read_knowledge_document` says a document is too large or is not text.
+- **Search is missing or not available for this workspace, the workspace is not
+  indexed yet, or a document is too large or is not text.** Sync if you have
+  `sync_knowledge`. Otherwise ask Delphina with `start_chat`, which reads the
+  knowledge base itself.
 
 Search answers at the version its index holds, which can trail a change made in
-the last few minutes. A sync always returns the newest version.
+the last few minutes.
 
-Do not sync before every question. The knowledge base changes on the order of
-days, not minutes.
+## If you do not have `sync_knowledge`
+
+Use search for everything, including a session that leans on many definitions:
+read the documents you need as you need them.
+
+If the user asks to sync, refresh, or pull the knowledge base, tell them that
+downloading a copy is not available for their account, and that you can look up
+definitions directly instead. Do not try to build a local copy by reading every
+document.
+
+An earlier version may have left a copy under `.delphina/knowledge/`. It can no
+longer be refreshed, so do not answer from it.
+
+Skip the rest of this skill, which is about syncing.
+
+## If you have `sync_knowledge`
+
+Search is still right for a one-off lookup. Sync when the session depends on the
+data model throughout, for example when the user is working through several
+definitions or writing queries that need many tables' semantics, and whenever
+they ask to sync, refresh, or pull the knowledge base. Do it once, at the start
+of the session. After that the knowledge base is just files, and normal Read/Grep
+answer follow-ups with no further round-trips. If an earlier session left a copy
+under `.delphina/knowledge/`, sync again rather than searching: a sync transfers
+nothing when the copy is current, and then you can grep it.
+
+A sync always returns the newest version. Do not sync before every question. The
+knowledge base changes on the order of days, not minutes.
 
 ## Syncing
 
