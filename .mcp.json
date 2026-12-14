@@ -2,7 +2,7 @@
   "mcpServers": {
     "delphina": {
       "type": "http",
-      "url": "https://app.delphina.ai/api/mcp"
+      "url": "${user_config.mcp_url}"
     }
   }
 }

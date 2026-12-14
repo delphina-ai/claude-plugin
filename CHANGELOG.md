@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0
+
+- **The plugin can use your organization's own Delphina endpoint.** Some
+  organizations have one, at `https://<org>.data.delphina.ai/mcp`, where tool
+  results include the text of Delphina's answers instead of a link to fetch for
+  each one. `/delphina:setup` asks Delphina which endpoint you should use and
+  offers to switch; you restart Claude Code and sign in once more.
+- **The MCP URL is now the plugin's `mcp_url` option**, defaulting to
+  `https://app.delphina.ai/api/mcp`, so nothing changes until it is set. Set it
+  with `/plugin configure delphina@delphina`. This replaces adding your own
+  server and disabling the plugin's copy in `/mcp`.
+
 ## 0.10.0
 
 - **Knowledge sync is now limited to the accounts Delphina turns it on for.**

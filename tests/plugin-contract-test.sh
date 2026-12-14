@@ -167,14 +167,20 @@ echo "the debug log cannot be handed a secret"
 check "no dlog call passes the token or body" "0" \
   "$(grep -cE 'dlog .*\$\{?(TOKEN|BODY|BODY_OUT|PAYLOAD)\b' "$root/scripts/upload-transcript.sh" || true)"
 
-# --- the MCP URL is one the directory accepts -------------------------------
-echo "the MCP server URL is a literal https URL"
+# --- the MCP URL is the mcp_url option, defaulting to production ------------
+echo "the MCP server URL is the mcp_url option, defaulting to production"
 # Anthropic's plugin directory blocks a remote server whose url is anything but
 # an absolute https:// URL, a ${user_config.KEY} reference, or "". Up to 0.6.0
 # this was ${DELPHINA_MCP_URL:-...}, which `claude plugin validate --strict`
 # accepts, so nothing local caught it; the portal refused it at submission.
-check "delphina points at production" "https://app.delphina.ai/api/mcp" \
+# Since 0.11.0 /delphina:setup saves the endpoint the server names into
+# mcp_url, so the option's default is what every other install uses.
+check "delphina reads the mcp_url option" '${user_config.mcp_url}' \
   "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["mcpServers"]["delphina"]["url"])' "$root/.mcp.json")"
+check "mcp_url defaults to production" "https://app.delphina.ai/api/mcp" \
+  "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["userConfig"]["mcp_url"]["default"])' "$root/.claude-plugin/plugin.json")"
+check "the setup command names the option it saves" "yes" \
+  "$(grep -q 'claude plugin configure delphina@delphina --values-stdin' "$root/commands/setup.md" && echo yes || echo no)"
 
 echo
 if [[ "$failures" -gt 0 ]]; then

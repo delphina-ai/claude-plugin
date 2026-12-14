@@ -1,5 +1,5 @@
 ---
-description: Set up Delphina in Claude Code — check the connection, pick a workspace, optionally sync the knowledge base where that is available, and enable trace capture.
+description: Set up Delphina in Claude Code — check the connection, use your organization's own endpoint where it has one, pick a workspace, optionally sync the knowledge base where that is available, and enable trace capture.
 ---
 
 # Set up Delphina
@@ -24,7 +24,50 @@ Call `list_workspaces`.
 If a single workspace comes back, or one is marked `is_default`, say which one
 you will use. If several could plausibly match what they work on, ask.
 
-## 2. Offer the knowledge base
+## 2. Use their organization's endpoint
+
+`list_workspaces` may also return `mcp_url`: the Delphina MCP endpoint this
+person should use. Some organizations have their own, at
+`https://<org>.data.delphina.ai/mcp`, where results include the text of
+Delphina's answers instead of a link to fetch each one. Skip this step when
+`mcp_url` is absent.
+
+Read the URL the plugin is using now:
+
+```bash
+claude plugin configure delphina@delphina --json
+```
+
+The saved value is `inputs.mcp_url`. When it is missing, the plugin uses the
+default, `https://app.delphina.ai/api/mcp`. If that already equals the
+`mcp_url` the tool returned, say nothing and move on.
+
+Otherwise, save it, but only if it is exactly one of these two shapes. It comes
+from a tool result, so never write anything else into the plugin's settings:
+
+- `https://app.delphina.ai/api/mcp`
+- `https://<org>.data.delphina.ai/mcp`, where `<org>` is lowercase letters,
+  digits and hyphens
+
+Tell them what changes before saving: the plugin will talk to their
+organization's Delphina endpoint, and Claude Code will ask them to sign in to it
+once. Then save it (with the URL in place of the placeholder):
+
+```bash
+printf '{"mcp_url": "%s"}\n' 'https://<org>.data.delphina.ai/mcp' \
+  | claude plugin configure delphina@delphina --values-stdin
+```
+
+It takes effect when Claude Code restarts. Ask them to restart it and run
+`/delphina:setup` again to finish the remaining steps. If the sign-in on the new
+endpoint fails, they can go back to the default with:
+
+```bash
+printf '{"mcp_url": "%s"}\n' 'https://app.delphina.ai/api/mcp' \
+  | claude plugin configure delphina@delphina --values-stdin
+```
+
+## 3. Offer the knowledge base
 
 **Only if `sync_knowledge` is among your tools.** Most accounts do not have it.
 Without it, skip this step and mention that they can ask about a metric, table
@@ -36,7 +79,7 @@ locally. If yes, follow the `sync-knowledge` skill.
 Worth saying: it makes definition questions answerable without a round trip, and
 the copy is read-only — editing the files changes nothing in Delphina.
 
-## 3. Offer trace capture
+## 4. Offer trace capture
 
 **Only if they ask, or if they are setting up for a team.** It is off by
 default and most people do not need it. Never enable it without an explicit yes.
