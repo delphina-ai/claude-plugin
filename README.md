@@ -154,20 +154,24 @@ ending in `.disabled` means your organization has capture switched off.
 
 ## Configuration
 
-The plugin points at Delphina's production MCP server,
-`https://app.delphina.ai/api/mcp`. That is the right value for essentially
-everyone, and there is nothing to configure.
+The plugin points at Delphina's MCP server, `https://app.delphina.ai/api/mcp`,
+unless its `mcp_url` option says otherwise.
 
-If Delphina gave you a different URL for your deployment, add that server
-yourself:
+Some organizations have their own Delphina endpoint,
+`https://<your-org>.data.delphina.ai/mcp`, where tool results include the text
+of Delphina's answers instead of a link to fetch for each one. When yours has
+one, `/delphina:setup` offers to switch to it and saves it as `mcp_url`. Restart
+Claude Code afterwards and sign in once more when it asks.
+
+To set it yourself, run `/plugin configure delphina@delphina` in Claude Code, or:
 
 ```bash
-claude mcp add --scope user --transport http delphina https://your-host.example.com/api/mcp
+printf '{"mcp_url": "%s"}\n' 'https://your-host.example.com/api/mcp' \
+  | claude plugin configure delphina@delphina --values-stdin
 ```
 
-Then run `/mcp`, select `plugin:delphina:delphina`, and disable it, so Claude
-does not see two sets of Delphina tools. The setup command, knowledge sync, and
-trace capture all work with a server you added this way.
+Setting it back to `https://app.delphina.ai/api/mcp` undoes the change. The
+setup command, knowledge sync, and trace capture work with either.
 
 ### Authorizing without OAuth
 
@@ -204,8 +208,10 @@ toggle it individually.
 
 ## What it sends and fetches
 
-- **The MCP server** at `https://app.delphina.ai/api/mcp`, for every Delphina
-  tool call, using the OAuth credential Claude Code stores.
+- **The MCP server** at `https://app.delphina.ai/api/mcp`, or at your
+  organization's own endpoint once `mcp_url` names it (see
+  [Configuration](#configuration)), for every Delphina tool call, using the
+  OAuth credential Claude Code stores.
 - **Knowledge snapshots**, only where knowledge sync is on: downloaded by
   `scripts/apply-snapshot.sh` from the short-lived Amazon S3 URL that `sync_knowledge` returns, and unpacked into
   `.delphina/knowledge/` in your project.
